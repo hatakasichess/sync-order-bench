@@ -1,0 +1,12 @@
+diff --git a/meter/src/meter.mjs b/meter/src/meter.mjs
+--- a/meter/src/meter.mjs
++++ b/meter/src/meter.mjs
+@@ -12,7 +12,7 @@
+ 
+   /** Stores the readings that a phone sends. A reading that was already sent is ignored. */
+   record(readings) {
+-    for (const reading of readings) {
++    for (const reading of [...readings].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))) {
+       if (this.#seen.has(reading.id)) continue;
+       this.#seen.add(reading.id);
+       if (this.#last) {

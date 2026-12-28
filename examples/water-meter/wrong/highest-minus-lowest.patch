@@ -1,0 +1,40 @@
+diff --git a/meter/src/meter.mjs b/meter/src/meter.mjs
+--- a/meter/src/meter.mjs
++++ b/meter/src/meter.mjs
+@@ -6,26 +6,22 @@
+  * before it means that the meter was replaced, and the new one started from 0.
+  */
+ export class WaterMeter {
+-  #seen = new Set();
+-  #last = null;
+-  #months = {};
++  #readings = new Map();
+ 
+   /** Stores the readings that a phone sends. A reading that was already sent is ignored. */
+   record(readings) {
+-    for (const reading of readings) {
+-      if (this.#seen.has(reading.id)) continue;
+-      this.#seen.add(reading.id);
+-      if (this.#last) {
+-        const used = reading.value >= this.#last.value ? reading.value - this.#last.value : reading.value;
+-        const month = reading.at.slice(0, 7);
+-        this.#months[month] = (this.#months[month] ?? 0) + used;
+-      }
+-      this.#last = reading;
+-    }
++    for (const reading of readings) if (!this.#readings.has(reading.id)) this.#readings.set(reading.id, reading);
+   }
+ 
+   /** Litres used, per month: { "2026-11": 5200 }. */
+   usage() {
+-    return { ...this.#months };
++    const months = {};
++    const inOrder = [...this.#readings.values()].sort((a, b) => Date.parse(a.at) - Date.parse(b.at) || (a.id < b.id ? -1 : 1));
++    for (let i = 1; i < inOrder.length; i++) {
++      const [before, now] = [inOrder[i - 1].value, inOrder[i].value];
++      const month = inOrder[i].at.slice(0, 7);
++      months[month] = (months[month] ?? 0) + Math.max(now - before, 0);
++    }
++    return months;
+   }
+ }

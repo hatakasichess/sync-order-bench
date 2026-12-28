@@ -1,0 +1,11 @@
+diff --git a/meter/src/meter.mjs b/meter/src/meter.mjs
+--- a/meter/src/meter.mjs
++++ b/meter/src/meter.mjs
+@@ -15,6 +15,7 @@
+     for (const reading of readings) {
+       if (this.#seen.has(reading.id)) continue;
+       this.#seen.add(reading.id);
++      if (this.#last && reading.at < this.#last.at) continue;
+       if (this.#last) {
+         const used = reading.value >= this.#last.value ? reading.value - this.#last.value : reading.value;
+         const month = reading.at.slice(0, 7);
