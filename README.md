@@ -25,7 +25,7 @@ It needs the private files, so it does not run from this repository alone.
 Work in progress, as of 29 December 2026:
 
 - Coding agents (Claude Code) reproduced the defect in a copy of the app, and wrote the environment, the hidden tests and the scripts.
-- Claude also drafted the issue text, at the author's request, and reviewed it against the hidden tests. The author has not approved the final text yet.
+- Claude also drafted the issue text, at the author's request, and reviewed it against the hidden tests. The author kept the draft unchanged.
 - The reference solution and the analysis of model failures do not exist yet. This section will say who wrote them.
 
 ## License
