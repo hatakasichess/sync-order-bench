@@ -6,9 +6,9 @@ Whether an agent can find one cause behind several symptoms. The server changes 
 in the order in which events arrive. The issue shows one symptom and states one rule. It does not list the
 other places where the same cause does damage.
 
-Three earlier tasks of the same author described every symptom, and models solved all of them, 9 of 9. This
-one is an attempt to be harder while everything the tests check can still be decided from the issue and the
-present behaviour of the code.
+Three earlier tasks of the same author described the symptoms in detail. In their final version, three models
+solved all of them, with one attempt each. This task is an attempt to be harder while everything the tests check
+can still be decided from the issue and the present behaviour of the code.
 
 ## Hidden tests
 
