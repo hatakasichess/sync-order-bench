@@ -23,3 +23,17 @@ jobs:
         run: npm test
       - name: Nothing private in any commit
         run: node scripts/check-public.mjs HEAD
+
+  example:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm run example:build
+      - name: The example task is consistent
+        run: npm run example:verify
+        env:
+          SLOTS: 4
