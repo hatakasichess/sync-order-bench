@@ -1,35 +1,35 @@
-// Checks the task itself: the untouched code fails exactly the fail-to-pass tests, the reference solution
+// Checks a task itself: the untouched code fails exactly the fail-to-pass tests, the reference solution
 // passes everything three times in a row, and every wrong solution is rejected.
-//   node scripts/verify.mjs [--record] [--only untouched|reference|wrong]
-// --record writes failToPass / passToPass to task.json from the untouched code (all listed tests must
-// then pass with the reference). Parts that are not written yet are reported, never skipped silently.
-import { existsSync, readdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { grade, judge, loadTask, pool, TASK_DIR } from './lib.mjs';
+//   node scripts/verify.mjs [--task examples/water-meter] [--only untouched|reference|wrong] [--record]
+// --record writes failToPass / passToPass to task.json from the untouched code.
+// Parts that do not exist yet are reported as problems, never skipped silently.
+import { option, flag } from './lib/options.mjs';
+import { grade } from './lib/grade.mjs';
+import { judge, record } from './lib/judge.mjs';
+import { loadTask, saveLists } from './lib/task.mjs';
 
-const args = process.argv.slice(2);
-const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
-const solution = join(TASK_DIR, 'solution', 'solution.patch');
-const wrongDir = join(TASK_DIR, 'wrong');
-const wrong = existsSync(wrongDir) ? readdirSync(wrongDir).filter((f) => f.endsWith('.patch')).sort() : [];
+const task = loadTask(option('task'));
+const only = option('only');
 
 let jobs = [
   { type: 'untouched', name: 'untouched' },
-  ...(existsSync(solution) ? [1, 2, 3].map((n) => ({ type: 'reference', name: `reference #${n}`, patch: solution })) : []),
-  ...wrong.map((f) => ({ type: 'wrong', name: `wrong: ${f.replace('.patch', '')}`, patch: join(wrongDir, f) }))
+  ...(task.solution ? [1, 2, 3].map((n) => ({ type: 'reference', name: `reference #${n}`, patch: task.solution })) : []),
+  ...task.wrong.map((w) => ({ type: 'wrong', name: `wrong: ${w.name}`, patch: w.file }))
 ];
 if (only) jobs = jobs.filter((j) => j.type === only);
-const reports = await pool(jobs.map((j) => () => grade(j.patch)));
+// All at once: lib/slots.mjs limits how many containers really run.
+const reports = await Promise.all(jobs.map(async (j) => {
+  const report = await grade(task, j.patch);
+  console.error(`done: ${j.name}`);
+  return report;
+}));
 
 let bad = 0;
 const check = (ok, text) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${text}`); };
-const task = loadTask();
 const base = reports[jobs.findIndex((j) => j.type === 'untouched')];
-if (args.includes('--record') && base && !base.error) {
-  const all = Object.keys(base.tests).sort();
-  task.failToPass = all.filter((t) => base.tests[t] !== 'passed');
-  task.passToPass = all.filter((t) => base.tests[t] === 'passed');
-  writeFileSync(join(TASK_DIR, 'task.json'), JSON.stringify(task, null, 2) + '\n');
+if (flag('record') && base && !base.error) {
+  Object.assign(task, record(base));
+  saveLists(task, task);
 }
 const listed = new Set([...task.failToPass, ...task.passToPass]);
 for (const [i, j] of jobs.entries()) {
@@ -43,14 +43,14 @@ for (const [i, j] of jobs.entries()) {
       `untouched code: ${v.missedF2P.length} of ${task.failToPass.length} fail-to-pass tests fail, ${task.passToPass.length - v.broken.length} of ${task.passToPass.length} others pass`);
   } else if (j.type === 'reference') {
     check(v.solved, `${j.name}: ${v.failToPass.join('/')} fixed, ${v.broken.length} broken`);
-    for (const t of [...v.missedF2P, ...v.broken]) console.log(`       ${t}\n         ${(report.messages[t] ?? '').slice(0, 300)}`);
+    for (const t of [...v.missedF2P, ...v.broken]) console.log(`       ${t}\n         ${(report.messages[t] ?? '').split('\n')[0].slice(0, 200)}`);
   } else {
     check(!v.solved, `${j.name}: ${v.solved ? 'ACCEPTED' : 'rejected'} (${v.failToPass.join('/')} fixed, ${v.broken.length} broken)`);
     for (const t of [...v.missedF2P, ...v.broken]) console.log(`       - ${t}`);
   }
-  if (report.editedReleased.length) console.log(`       note: edits to released migrations were ignored: ${report.editedReleased.join(', ')}`);
+  if (report.editedProtected.length) console.log(`       note: edits to protected files were ignored: ${report.editedProtected.join(', ')}`);
 }
-if (!only || only === 'reference') if (!existsSync(solution)) check(false, 'reference solution: not written yet');
-if (!only || only === 'wrong') if (!wrong.length) check(false, 'wrong solutions: not written yet');
+if ((!only || only === 'reference') && !task.solution) check(false, 'reference solution: not written yet');
+if ((!only || only === 'wrong') && !task.wrong.length) check(false, 'wrong solutions: not written yet');
 console.log(bad ? `\n${bad} problem(s)` : '\nThe task is consistent.');
 process.exit(bad ? 1 : 0);
