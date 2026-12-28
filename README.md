@@ -22,10 +22,11 @@ It needs the private files, so it does not run from this repository alone.
 
 ## How it was built
 
-Work in progress, as of 28 December 2026:
+Work in progress, as of 29 December 2026:
 
 - Coding agents (Claude Code) reproduced the defect in a copy of the app, and wrote the environment, the hidden tests and the scripts.
-- The issue text, the reference solution and the analysis of model failures are to be written by hand. They do not exist yet.
+- Claude also drafted the issue text, at the author's request, and reviewed it against the hidden tests. The author has not approved the final text yet.
+- The reference solution and the analysis of model failures do not exist yet. This section will say who wrote them.
 
 ## License
 
