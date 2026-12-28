@@ -37,3 +37,7 @@ jobs:
         run: npm run example:verify
         env:
           SLOTS: 4
+      - name: The model runner works, with a stand-in for the model
+        run: npm run example:runner
+        env:
+          SLOTS: 4

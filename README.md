@@ -33,6 +33,7 @@ You need Node 22 or later and Docker.
 npm test                  # tests of the scripts, no Docker needed
 npm run example:build
 npm run example:verify
+npm run example:runner    # the model runner, with a free stand-in for the model
 ```
 
 ## What the verifier checks
