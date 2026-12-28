@@ -11,6 +11,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { readAnswer } from './lib/answer.mjs';
 import { Budget, rounds } from './lib/budget.mjs';
 import { grade } from './lib/grade.mjs';
 import { judge } from './lib/judge.mjs';
@@ -55,12 +56,7 @@ function askModel(model, prompt, cwd, mcpConfig) {
     p.stderr.on('data', (d) => (err += d));
     p.on('close', () => {
       clearTimeout(timer);
-      try {
-        const parsed = JSON.parse(out);
-        resolve(Array.isArray(parsed) ? parsed.find((m) => m.type === 'result') : parsed);
-      } catch {
-        resolve({ is_error: true, noAnswer: true, result: (err || out).slice(-500) });
-      }
+      resolve(readAnswer(out, err));
     });
     p.stdin.end(prompt);
   });
@@ -92,7 +88,7 @@ async function attempt({ model, attempt: n }) {
     minutes: answer.duration_ms ? Math.round(answer.duration_ms / 6000) / 10 : null,
     costUsd: answer.total_cost_usd ?? null,
     stopped: answer.is_error ? String(answer.subtype ?? 'error') : null,
-    noAnswer: answer.noAnswer ?? false,
+    noAnswer: answer.noAnswer,
     summary: String(answer.result ?? ''),
     run: dir
   };
@@ -117,7 +113,7 @@ await Promise.all(Array.from({ length: Number(option('at-once', 2)) }, async () 
     const r = await attempt(job);
     budget.finish(r.costUsd);
     if (r.noAnswer || r.ungraded) {
-      // Claude Code or Docker failed. That is not a result of the model: nothing is stored, the run stops.
+      // Claude Code, the account or Docker failed. That is not a result of the model: nothing is stored, the run stops.
       console.log(`not counted  ${job.model} #${job.attempt}: ${r.noAnswer ? r.summary : r.error}\n             files: ${r.run}`);
       queue.length = 0;
       return;
