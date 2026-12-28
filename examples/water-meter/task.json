@@ -1,0 +1,28 @@
+{
+  "id": "water-meter",
+  "title": "The water bill depends on which phone got online first",
+  "image": "bench-example-water-meter",
+  "environment": "environment",
+  "memory": "512m",
+  "cpus": 1,
+  "workspace": {
+    "folder": "meter",
+    "target": "/app/meter",
+    "testsFolder": "meter/test",
+    "testPattern": "\\.test\\.mjs$",
+    "command": "cd /app/meter/test && node --test"
+  },
+  "failToPass": [
+    "hidden/order.test.mjs > every reading arrives on its own, in any order",
+    "hidden/order.test.mjs > one phone is offline",
+    "hidden/order.test.mjs > the story from the issue",
+    "hidden/order.test.mjs > two readings at the same time end the same way in both orders"
+  ],
+  "passToPass": [
+    "hidden/order.test.mjs > nothing is late",
+    "hidden/order.test.mjs > nothing is late, sent in groups",
+    "meter.test.mjs > a lower value means a new meter",
+    "meter.test.mjs > a reading that is sent twice counts once",
+    "meter.test.mjs > the water between two readings belongs to the month of the later one"
+  ]
+}
