@@ -9,6 +9,7 @@
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "example:build": "docker build -t bench-example-water-meter examples/water-meter/environment",
-    "example:verify": "node scripts/verify.mjs --task examples/water-meter"
+    "example:verify": "node scripts/verify.mjs --task examples/water-meter",
+    "check-public": "node scripts/check-public.mjs"
   }
 }
