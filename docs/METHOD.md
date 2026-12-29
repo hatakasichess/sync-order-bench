@@ -42,4 +42,4 @@ results table shows its 95% range next to the count.
 - The task is private, so nobody else can repeat the runs. The example shows only that the scripts work.
 - An agent wrote the issue, the tests, the reference solution and the wrong solutions. A mistake they share
   would not be noticed by the checks above.
-- All tested models are to come from one company, which also made the agent that built the task.
+- All tested models are from one company, which also made the agent that built the task.
