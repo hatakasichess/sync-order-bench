@@ -68,15 +68,7 @@ fixed the example from the issue but changed something that had to stay as it wa
 why the answers failed, whether that was the fault of the model or the task, and a second check of the
 accepted answers.
 
-## How it was built
-
-Almost all of the work was done by coding agents (Claude Code).
-
-- **The author** started the project, kept the draft of the issue unchanged after a review, and decided
-  what is published, that Claude writes the reference solution too, and how much the model runs may cost.
-- **Claude** reproduced the defect in a copy of the app, and wrote the issue, the environment, the hidden
-  tests, the reference solution, the wrong solutions, the scripts, the example and these documents. It also
-  ran the models and analysed their answers.
+## What has not been checked
 
 No person has reviewed the reference solution or the hidden tests line by line. The checks above are the
 evidence that they fit together. [Limits](docs/METHOD.md#limits) says what they cannot show.
