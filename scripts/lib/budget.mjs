@@ -30,3 +30,6 @@ export function rounds(models, attempts, stored) {
   }
   return queue;
 }
+
+/** What earlier attempts cost. An attempt that was interrupted and not counted as a result still cost money. */
+export const spentOn = (attempts, each) => attempts.reduce((sum, a) => sum + (a.costUsd ?? each), 0);

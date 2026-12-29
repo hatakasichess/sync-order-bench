@@ -34,7 +34,7 @@ file tools that cannot leave that copy, and one tool that runs the visible tests
 access. An answer is graded in a new container without network. Changes to protected files are undone first.
 
 Every finished attempt is stored and none is repeated because of its result. If Docker or the command line
-client fails, the attempt is not counted and the run stops. Five attempts say little about a pass rate, so the
+client fails, or the account reaches a usage limit, the attempt is not counted and the run stops. Five attempts say little about a pass rate, so the
 results table shows its 95% range next to the count.
 
 ## Limits

@@ -10,5 +10,5 @@ if (model === 'touch') appendFileSync('meter/src/meter.mjs', '\n// looked at it\
 const limit = model === 'limit';
 console.log(JSON.stringify({
   type: 'result', subtype: 'success', is_error: limit, result: limit ? 'usage limit reached' : 'done',
-  num_turns: 3, duration_ms: 60000, total_cost_usd: limit ? 0 : 0.1
+  num_turns: 3, duration_ms: 60000, total_cost_usd: 0.1
 }));

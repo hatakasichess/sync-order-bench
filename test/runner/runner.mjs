@@ -32,8 +32,10 @@ try {
   assert.deepEqual(stored(), first);
   assert.match(run('--models', 'solve', '--attempts', '1', '--total', '1'), /^0 attempts to do, \$0\.30 already spent/);
   assert.match(run('--models', 'solve', '--attempts', '2', '--total', '0.4'), /stopped at the limit/);
-  assert.match(run('--models', 'limit', '--attempts', '2', '--total', '1'), /not counted {2}limit #1: usage limit reached/);
+  assert.match(run('--models', 'limit', '--attempts', '2', '--total', '1', '--at-once', '1'), /not counted {2}limit #1: usage limit reached/);
   assert.deepEqual(stored(), first);
+  // An attempt that does not count still cost money.
+  assert.match(run('--models', 'solve', '--attempts', '1', '--total', '1', '--dry-run'), /\$0\.40 already spent/);
   console.log('ok: answers are graded, stored once, kept under the limit, and a failure of the client is not counted');
 } finally {
   rmSync(dir, { recursive: true, force: true });

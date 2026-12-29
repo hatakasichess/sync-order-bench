@@ -3,7 +3,7 @@
 // A model gets a clean copy of the repository without git history, the issue text, file tools confined to
 // that copy and `run_tests`. No shell, no web, no user settings. Uses your Claude Code account.
 // Every finished attempt is stored at once and never repeated or replaced.
-//   --total: the limit of the whole run in USD, with the attempts already stored. Required.
+//   --total: the limit of the whole run in USD, with everything spent before. Required.
 //   --each:  the limit of one attempt in USD
 // Answers contain the code of the task, so they stay next to it, in <task>/results. Only numbers go to
 // results/results.json, and only for the default task.
@@ -12,7 +12,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readAnswer } from './lib/answer.mjs';
-import { Budget, rounds } from './lib/budget.mjs';
+import { Budget, rounds, spentOn } from './lib/budget.mjs';
 import { grade } from './lib/grade.mjs';
 import { judge } from './lib/judge.mjs';
 import { flag, option } from './lib/options.mjs';
@@ -27,10 +27,12 @@ const each = Number(option('each', 3));
 const RUNS = process.env.RUNS ?? join(tmpdir(), 'bench-runs');
 const patches = join(task.dir, 'results', 'patches');
 const fullFile = join(task.dir, 'results', 'results.json');
-const stored = () => (existsSync(fullFile) ? JSON.parse(readFileSync(fullFile, 'utf8')) : []);
+const uncountedFile = join(task.dir, 'results', 'uncounted.json');
+const read = (file) => (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : []);
+const stored = () => read(fullFile);
 
 const queue = rounds(models, Number(option('attempts', 5)), stored());
-const budget = new Budget({ total: Number(option('total', 0)), each, spent: stored().reduce((s, r) => s + (r.costUsd ?? each), 0) });
+const budget = new Budget({ total: Number(option('total', 0)), each, spent: spentOn([...stored(), ...read(uncountedFile)], each) });
 console.log(`${queue.length} attempts to do, $${budget.spent.toFixed(2)} already spent, at most $${budget.total} in all`);
 if (flag('dry-run')) process.exit(0);
 
@@ -113,7 +115,9 @@ await Promise.all(Array.from({ length: Number(option('at-once', 2)) }, async () 
     const r = await attempt(job);
     budget.finish(r.costUsd);
     if (r.noAnswer || r.ungraded) {
-      // Claude Code, the account or Docker failed. That is not a result of the model: nothing is stored, the run stops.
+      // Claude Code, the account or Docker failed. That is not a result of the model, so only
+      // its cost is stored, for the total, and the run stops.
+      writeFileSync(uncountedFile, JSON.stringify([...read(uncountedFile), { ...job, costUsd: r.costUsd, reason: r.noAnswer ? r.summary : r.error, run: r.run }], null, 2) + '\n');
       console.log(`not counted  ${job.model} #${job.attempt}: ${r.noAnswer ? r.summary : r.error}\n             files: ${r.run}`);
       queue.length = 0;
       return;

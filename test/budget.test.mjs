@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Budget, rounds } from '../scripts/lib/budget.mjs';
+import { Budget, rounds, spentOn } from '../scripts/lib/budget.mjs';
 
 test('attempts that run at the same time cannot pass the total together', () => {
   const b = new Budget({ total: 7, each: 3 });
@@ -30,4 +30,8 @@ test('refuses to run without a total', () => {
 test('goes in rounds and leaves out what is stored', () => {
   const queue = rounds(['m1', 'm2'], 2, [{ model: 'm1', attempt: 1 }]);
   assert.deepEqual(queue.map((q) => `${q.model}#${q.attempt}`), ['m2#1', 'm1#2', 'm2#2']);
+});
+
+test('adds up earlier attempts, an unknown cost as the whole limit', () => {
+  assert.equal(spentOn([{ costUsd: 0.5 }, { costUsd: null }, { costUsd: 0 }], 3), 3.5);
 });
